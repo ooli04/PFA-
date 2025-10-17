@@ -8,7 +8,11 @@ username_entry = None
 password_entry = None
 
 def afficher_image(image_path, width, height):
-    img = Image.open(image_path)
+    try:
+        img = Image.open(image_path)
+    except Exception:
+        # Image manquante: créer un placeholder simple
+        img = Image.new('RGB', (width, height), color=(200, 220, 240))
     img = img.resize((width, height))
     photo = ImageTk.PhotoImage(img)
     return photo
@@ -31,6 +35,11 @@ def ouvrir_page_crud():
     crud_window = CrudWindow()  # Ouvrir la page CRUD
     crud_window.mainloop()
 
+def ouvrir_page_cv():
+    # Fermer la fenêtre principale puis ouvrir le générateur de CV
+    root.destroy()
+    import cv_generator  # Lancement de la fenêtre via l'import du module
+
 # Initialisation de la fenêtre principale
 root = tk.Tk()
 root.title("Page d'accueil")
@@ -43,8 +52,8 @@ label_titre = tk.Label(root, text="Page d'accueil", font=("Helvetica", 16), fg="
 label_titre.pack(pady=10)
 
 # Liste des titres et des chemins d'accès aux images
-titres = ["Login", "Sign Up", "Reconnaissance Faciale", "CRUD"]
-image_paths = ["img/12.png", "img/34.png", "img/4.png", "img/1.png"]
+titres = ["Login", "Sign Up", "Reconnaissance Faciale", "CRUD", "Générer CV"]
+image_paths = ["img/12.png", "img/34.png", "img/4.png", "img/1.png", "img/cv.png"]
 
 # Définir la taille cible des images
 image_width = 100
@@ -65,6 +74,8 @@ for i, (titre, img) in enumerate(zip(titres, images)):
         button = tk.Button(button_frame, text=titre, image=img, compound=tk.TOP, command=ouvrir_page_signup)
     elif titre == "CRUD":
         button = tk.Button(button_frame, text=titre, image=img, compound=tk.TOP, command=ouvrir_page_crud)
+    elif titre == "Générer CV":
+        button = tk.Button(button_frame, text=titre, image=img, compound=tk.TOP, command=ouvrir_page_cv)
     else:
         # Pour les autres boutons, vous pouvez ajouter des commandes ou les laisser vides pour l'instant
         button = tk.Button(button_frame, text=titre, image=img, compound=tk.TOP)
